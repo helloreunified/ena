@@ -414,13 +414,24 @@ public final class PhantomServer {
 
 				Class<?> inputManagerClass =
 				        Class.forName("android.hardware.input.InputManager");
+        for (java.lang.reflect.Constructor<?> c :
+                inputManagerClass.getDeclaredConstructors()) {
+            System.out.println("InputManager constructor: " + c);
+        }
+        
+        for (Method m : inputManagerClass.getDeclaredMethods()) {
+            if (m.getName().equals("getInstance")) {
+                System.out.println("InputManager method: " + m);
+            }
+        }
 				Class<?> contextClass =
 				        Class.forName("android.content.Context");
 
-				Method getInstance =
-				        inputManagerClass.getDeclaredMethod("getInstance", contextClass);
-				getInstance.setAccessible(true);
-				INPUT_MANAGER = getInstance.invoke(null, context);
+				java.lang.reflect.Constructor<?> constructor =
+				        inputManagerClass.getDeclaredConstructor(contextClass);
+				
+				constructor.setAccessible(true);
+				INPUT_MANAGER = constructor.newInstance(context);
                 INJECT_INPUT_EVENT = inputManagerClass.getMethod(
                         "injectInputEvent",
                         InputEvent.class,
