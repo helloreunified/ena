@@ -1,5 +1,6 @@
 package com.phantom.server;
 
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
@@ -397,11 +398,29 @@ public final class PhantomServer {
 
         static {
             try {
-                Class<?> inputManagerClass =
-                        Class.forName("android.hardware.input.InputManager");
-                Method getInstance = inputManagerClass.getDeclaredMethod("getInstance");
-                getInstance.setAccessible(true);
-                INPUT_MANAGER = getInstance.invoke(null);
+				Class<?> activityThreadClass =
+				        Class.forName("android.app.ActivityThread");
+
+				Method systemMain =
+				        activityThreadClass.getDeclaredMethod("systemMain");
+				systemMain.setAccessible(true);
+				Looper.prepareMainLooper();
+				Object activityThread = systemMain.invoke(null);
+
+				Method getSystemContext =
+				        activityThreadClass.getDeclaredMethod("getSystemContext");
+				getSystemContext.setAccessible(true);
+				Object context = getSystemContext.invoke(activityThread);
+
+				Class<?> inputManagerClass =
+				        Class.forName("android.hardware.input.InputManager");
+				Class<?> contextClass =
+				        Class.forName("android.content.Context");
+
+				Method getInstance =
+				        inputManagerClass.getDeclaredMethod("getInstance", contextClass);
+				getInstance.setAccessible(true);
+				INPUT_MANAGER = getInstance.invoke(null, context);
                 INJECT_INPUT_EVENT = inputManagerClass.getMethod(
                         "injectInputEvent",
                         InputEvent.class,
