@@ -57,17 +57,28 @@ pub fn waydroid_work_dir(config: &Config) -> PathBuf {
 }
 
 pub fn android_server_host(config: &Config) -> Result<String> {
-    if let Some(host) = config.android.host.as_ref() {
-        return Ok(host.clone());
-    }
+// explitly disabled the fallback path... just follow the instructions okay?
+	config.android.host.clone().ok_or_else(
+		|| {
+			PhantomError::TouchBackend(
+				"Android server host isn't configured; set android.host in config.toml"
+				.to_string(),
+			)
+		}
+	)
 
-    let status = waydroid_status_output()?;
-    parse_waydroid_status_ip(&status).ok_or_else(|| {
-        PhantomError::TouchBackend(format!(
-            "could not determine Waydroid container IP from 'waydroid status':\n{}",
-            status
-        ))
-    })
+
+//     if let Some(host) = config.android.host.as_ref() {
+//         return Ok(host.clone());
+//     }
+// 
+//     let status = waydroid_status_output()?;
+//     parse_waydroid_status_ip(&status).ok_or_else(|| {
+//         PhantomError::TouchBackend(format!(
+//             "could not determine Waydroid container IP from 'waydroid status':\n{}",
+//             status
+//         ))
+//     })
 }
 
 pub fn android_server_port(config: &Config) -> u16 {
